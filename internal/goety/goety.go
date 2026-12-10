@@ -73,11 +73,10 @@ func (s Service) Purge(ctx context.Context, tableName string, keys TableKeys) er
 
 		if s.dryRun {
 			prettyPrint(out.Items)
-			continue
-		}
-
-		if _, err = s.client.BatchDeleteItems(ctx, tableName, out.Items); err != nil {
-			return fmt.Errorf("delete items for purge: %w", err)
+		} else {
+			if _, err = s.client.BatchDeleteItems(ctx, tableName, out.Items); err != nil {
+				return fmt.Errorf("delete items for purge: %w", err)
+			}
 		}
 
 		deleted += len(out.Items)
