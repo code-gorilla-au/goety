@@ -79,6 +79,23 @@ func TestService_Purge(t *testing.T) {
 			odize.AssertEqual(t, 1, callScanAll)
 			odize.AssertEqual(t, 0, callBatchDelete)
 		}).
+		Test("should report the number of items that would be purged on dry run", func(t *testing.T) {
+			service.dryRun = true
+
+			var messages []string
+			service.progress = func(message string) {
+				messages = append(messages, message)
+			}
+
+			err := service.Purge(ctx, "my-table", TableKeys{PartitionKey: "pk", SortKey: "sk"})
+			odize.AssertNoError(t, err)
+
+			odize.AssertEqual(t, 1, callScanAll)
+			odize.AssertEqual(t, 0, callBatchDelete)
+			odize.AssertEqual(t, 3, len(messages))
+			odize.AssertEqual(t, "deleted 1 items", messages[1])
+			odize.AssertTrue(t, strings.HasPrefix(messages[2], "purge complete, deleted 1 items, time taken ["))
+		}).
 		Test("should return error if scan fails", func(t *testing.T) {
 			expectedErr := errors.New("scan all error")
 			client.ScanFunc = func(ctx context.Context, input *dynamodb.ScanInput) (*dynamodb.ScanOutput, error) {
