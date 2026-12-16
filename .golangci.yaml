@@ -7,3 +7,13 @@ linters:
     - iface
     - gosec
     - errcheck
+
+  exclusions:
+    paths: "example/*"
+    rules:
+      - path: '(.+)_test\.go'
+        linters:
+          - errcheck
+
+
+
